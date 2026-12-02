@@ -9,6 +9,7 @@ This file is read by the jury for the Best AI-Native Build award. Write real ent
 - Codex adapted the official React starter, configured Foundry and CI, and verified the T-01 build and test commands in a clean local clone.
 - Codex implemented the v1 contract, the browser app, and the deployment and operator scripts on 28 November 2026. The team assigned review and testing separately.
 - Codex reviewed and redesigned the React frontend on 2 December 2026. The image generator produced the quantum processor illustration for the overview.
+- Codex revised the frontend into a research terminal with run activity and an interactive sampling chart on 2 December 2026.
 
 ## Workflow
 

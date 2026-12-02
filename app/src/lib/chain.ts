@@ -96,11 +96,27 @@ export async function resolveRun(deployment: Deployment, locator: string) {
 }
 
 export type HistoryCursor = { end: bigint; before?: bigint; snapshot: bigint };
-export type HistoryRow = { id: bigint; author: Address; outcome: number; block: bigint; agrees: number; disagrees: number };
+type RunSummary = { id: bigint; author: Address; outcome: number; block: bigint };
+export type HistoryRow = RunSummary & { agrees: number; disagrees: number };
+export const activityWindows = [500, 2_000, 4_000] as const;
+export type ActivityWindow = (typeof activityWindows)[number];
+export type LedgerActivity = { start: bigint; end: bigint; runs: RunSummary[] };
 
-function chunkStart(end: bigint, floor: bigint) {
-  const start = end - LOG_SPAN + 1n;
+function chunkStart(end: bigint, floor: bigint, span = LOG_SPAN) {
+  const start = end - span + 1n;
   return start > floor ? start : floor;
+}
+
+export async function readLedgerActivity(deployment: Deployment, blockWindow: ActivityWindow, signal: AbortSignal): Promise<LedgerActivity> {
+  // Bypass viem's block-number cache so an explicit refresh sees the current head.
+  const end = await client.getBlockNumber({ cacheTime: 0 });
+  if (end < deployment.block) throw new Error("The testnet has not reached the configured deployment block.");
+  const start = chunkStart(end, deployment.block, BigInt(blockWindow));
+  signal.throwIfAborted();
+  const events = await client.getLogs({ address: deployment.address, event: submitted, fromBlock: start, toBlock: end, strict: true });
+  const runs = events.map(({ args, blockNumber }) => ({ id: args.runId, author: args.author, outcome: args.outcome, block: blockNumber }))
+    .sort((a, b) => a.id === b.id ? 0 : a.id > b.id ? -1 : 1);
+  return { start, end, runs };
 }
 
 export async function historyPage(deployment: Deployment, cursor?: HistoryCursor, author?: Address, signal?: AbortSignal) {

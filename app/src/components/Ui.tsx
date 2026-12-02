@@ -26,7 +26,7 @@ export function ExplorerLink({ hash }: { hash: Hex }) {
   return <External href={`${EXPLORER}/tx/${hash}`}>Open in QoreChain Explorer</External>;
 }
 
-export function Icon({ name }: { name: "search" | "wallet" | "plus" | "lock" | "layers" | "file" | "upload" | "clock" | "sun" | "moon" | "arrow" | "external" }) {
+export function Icon({ name }: { name: "search" | "wallet" | "plus" | "lock" | "layers" | "file" | "upload" | "sun" | "moon" | "arrow" | "external" }) {
   return <span className={`icon icon-${name}`} aria-hidden="true" />;
 }
 

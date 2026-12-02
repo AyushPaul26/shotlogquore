@@ -2,9 +2,11 @@
 
 ShotLog lets researchers sign and timestamp fingerprints of quantum experiments on the QoreChain diana testnet. Readers can match shared files against a signed record. Researchers who rerun an experiment can attach a signed verdict.
 
-The overview leads with recording and browsing. Lookup and wallet readiness share one workspace because readers can open records without connecting a wallet. Run preparation and plan commitments have separate routes and a shared workflow guide. History shows an empty state until a deployment is configured.
+The overview is a compact research terminal. Run activity and recent records come from the same batch of Diana events. The activity chart groups submissions by outcome and block range. It shows deployment, loading and error states alongside the relevant controls. Lookup and wallet readiness share the workspace because readers can open records without connecting a wallet.
 
-The visual system uses graphite, muted mint and a locally bundled quantum processor illustration. Space Grotesk handles headings, Inter handles interface text, and fingerprints use system monospace. Both fonts ship with their Open Font License. Dark mode is the default. The footer switches the interface to light mode and saves the choice in the browser. [Stylesheet](app/src/styles.css).
+The sampling chart uses the same 99% bound as the replication comparison. It calculates the curve for two runs with equal shot counts. A qubit selector and a keyboard-operable shot slider change the calculation. Run preparation and plan commitments have separate routes and a shared workflow guide.
+
+The visual system uses near-black blue, a restrained teal accent, Inter and tabular monospace numerals. The signing standard has a pair of decorative ledger coins. One rolls on entry and stops. Reduced-motion settings show them at rest. Dark mode is the default, and the footer saves the appearance choice. [Terminal styles](app/src/terminal.css).
 
 File selection and signing review stay separate so authors can inspect the canonical bytes before approving. Status, error and empty states sit beside the relevant action. Fingerprints have a copy control and show the full value on hover or when clipboard access is unavailable.
 

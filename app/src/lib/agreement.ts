@@ -2,6 +2,11 @@ import { totalShots, type Counts } from "./canonical";
 
 const DELTA = 0.01;
 
+export function samplingBound(qubits: number, originalShots: number, replicaShots: number) {
+  const term = 2 * (2 ** qubits * Math.LN2 + Math.log(2 / DELTA));
+  return (Math.sqrt(term / originalShots) + Math.sqrt(term / replicaShots)) / 2;
+}
+
 function logGamma(x: number): number {
   const coefficients = [676.5203681218851, -1259.1392167224028, 771.3234287776531,
     -176.6150291621406, 12.5073432786869, -0.1385710952657201, 9.984369578019572e-6,
@@ -87,8 +92,7 @@ export function compareCounts(original: Counts, replica: Counts) {
     return sum + (first - expectedFirst) ** 2 / expectedFirst + (second - expectedSecond) ** 2 / expectedSecond;
   }, 0);
   const tvd = Math.min(1, distance / 2);
-  const term = 2 * (2 ** width * Math.LN2 + Math.log(2 / DELTA));
-  const bound = (Math.sqrt(term / originalShots) + Math.sqrt(term / replicaShots)) / 2;
+  const bound = samplingBound(width, originalShots, replicaShots);
   const p = groups.length > 1 ? chiSquareTail(statistic, groups.length - 1) : null;
   const verdict: "Cannot certify" | "Consistent" | "Inconsistent" | "Inconclusive" =
     bound >= 1 ? "Cannot certify" : tvd <= bound ? "Consistent" : p !== null && p < DELTA ? "Inconsistent" : "Inconclusive";

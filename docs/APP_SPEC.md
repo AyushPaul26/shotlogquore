@@ -6,7 +6,7 @@ React, Vite, TypeScript strict, viem. Static site, no backend. Plain, readable U
 
 | Route | Purpose |
 |---|---|
-| `/` | Short explanation, connect button, readiness panel, link to submit and history |
+| `/` | Ledger activity, recent runs, sampling-bound chart, lookup, wallet readiness and links to record and plan |
 | `/submit` | Author flow |
 | `/run/:idOrHash` | Run page, file check, attest |
 | `/history` | List of runs |
