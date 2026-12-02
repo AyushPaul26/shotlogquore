@@ -19,11 +19,15 @@ export function Link({ href, children, ...props }: AnchorHTMLAttributes<HTMLAnch
 }
 
 export function External({ href, children }: { href: string; children: ReactNode }) {
-  return <a href={href} target="_blank" rel="noreferrer">{children}<span aria-hidden="true"> ↗</span></a>;
+  return <a href={href} target="_blank" rel="noreferrer">{children}<Icon name="external" /></a>;
 }
 
 export function ExplorerLink({ hash }: { hash: Hex }) {
   return <External href={`${EXPLORER}/tx/${hash}`}>Open in QoreChain Explorer</External>;
+}
+
+export function Icon({ name }: { name: "search" | "wallet" | "plus" | "lock" | "layers" | "file" | "upload" | "clock" | "sun" | "moon" | "arrow" | "external" }) {
+  return <span className={`icon icon-${name}`} aria-hidden="true" />;
 }
 
 export function IssueView({ issue }: { issue: Issue }) {
@@ -68,7 +72,7 @@ export function FileInput({ label, hint, file, onChange, id, disabled = false }:
       }}>
       <input className="sr-only" type="file" id={inputId} disabled={disabled} aria-describedby={hintId}
         onChange={(event) => { if (event.target.files?.[0]) onChange(event.target.files[0]); event.target.value = ""; }} />
-      <span className="file-icon" aria-hidden="true">↑</span>
+      <span className="file-icon"><Icon name="upload" /></span>
       <span className="file-copy"><strong>{label}</strong><span id={hintId}>{file ? file.name : hint}</span></span>
       <span className="file-browse" aria-hidden="true">{file ? "Replace" : "Browse"}</span>
     </label>

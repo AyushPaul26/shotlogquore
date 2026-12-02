@@ -5,6 +5,7 @@ import { App } from "./App";
 test("shows the pending diana deployment", () => {
   const page = renderToStaticMarkup(<App />);
 
-  expect(page).toContain("<h1>ShotLog</h1>");
-  expect(page).toContain('<p role="status">Deployment on QoreChain diana is pending.</p>');
+  expect(page).toContain("Quantum experiments,");
+  expect(page).toMatch(/role="status">Deployment on QoreChain diana is pending\./);
+  expect(page).toContain("Find a run");
 });

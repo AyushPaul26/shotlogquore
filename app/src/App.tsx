@@ -1,17 +1,33 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import threatModel from "../../docs/THREAT_MODEL.md?url";
-import { Readiness, WalletHelp } from "./components/Readiness";
-import { RunLookup } from "./components/RunLookup";
-import { External, Fingerprint, IssueView, Link, short } from "./components/Ui";
+import { WalletHelp } from "./components/Readiness";
+import { External, Fingerprint, Icon, IssueView, Link, short } from "./components/Ui";
 import { EXPLORER } from "./lib/config";
-import { deployment, deploymentError } from "./lib/deployment";
+import { deployment } from "./lib/deployment";
 import { explain, type Issue } from "./lib/errors";
 import { connectQorex, type Wallet } from "./lib/qorex";
 import { History } from "./pages/History";
+import { Home } from "./pages/Home";
 import { Run } from "./pages/Run";
 import { Submit } from "./pages/Submit";
 
-const links = [{ href: "/submit", label: "Record" }, { href: "/history", label: "History" }, { href: "/about", label: "About" }];
+const links = [
+  { href: "/", label: "Overview" }, { href: "/submit", label: "Record" },
+  { href: "/history", label: "History" }, { href: "/about", label: "About" },
+];
+const repository = "https://github.com/AyushPaul26/shotlogquore";
+
+function initialTheme() {
+  if (typeof window === "undefined") return "dark";
+  try { return window.localStorage.getItem("shotlog-theme") === "light" ? "light" : "dark"; }
+  catch { return "dark"; }
+}
+
+function Wordmark() {
+  return <Link href="/" className="wordmark" aria-label="ShotLog home">
+    <span className="brand-mark"><Icon name="layers" /></span>ShotLog
+  </Link>;
+}
 
 function currentPath() {
   return typeof window === "undefined" ? "/" : window.location.pathname.replace(/\/+$/, "") || "/";
@@ -22,8 +38,14 @@ export function App() {
   const [wallet, setWallet] = useState<Wallet | null>(null);
   const [connecting, setConnecting] = useState(false);
   const [issue, setIssue] = useState<Issue | null>(null);
+  const [theme, setTheme] = useState(initialTheme);
   const connectingNow = useRef(false);
   const previousPath = useRef(path);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try { window.localStorage.setItem("shotlog-theme", theme); } catch { /* The theme still applies in this tab. */ }
+  }, [theme]);
 
   useEffect(() => {
     const onNavigate = () => setPath(currentPath());
@@ -35,8 +57,7 @@ export function App() {
     if (previousPath.current === path) return;
     previousPath.current = path;
     window.scrollTo(0, 0);
-    const main = document.getElementById("main-content");
-    if (main) { main.tabIndex = -1; main.focus({ preventScroll: true }); }
+    document.getElementById("main-content")?.focus({ preventScroll: true });
   }, [path]);
 
   useEffect(() => {
@@ -70,7 +91,7 @@ export function App() {
     <a href="#main-content" className="skip-link">Skip to content</a>
     <header className="site-header">
       <div className="header-inner">
-        <Link href="/" className="wordmark" aria-label="ShotLog home"><span className="brand-mark" aria-hidden="true"><i /><i /><i /></span>ShotLog</Link>
+        <Wordmark />
         <nav aria-label="Main navigation">
           {links.map(({ href, label }) => <Link key={href} href={href} aria-current={active === href ? "page" : undefined}>{label}</Link>)}
         </nav>
@@ -83,7 +104,7 @@ export function App() {
               <button className="text-button" type="button" onClick={() => { setWallet(null); setIssue(null); }}>Disconnect</button>
             </div>
           </details> : <button type="button" className="button secondary connect-button" onClick={() => void connect()} disabled={connecting}>
-            {connecting ? "Connecting…" : "Connect QoreX"}
+            <Icon name="wallet" />{connecting ? "Connecting…" : "Connect QoreX"}
           </button>}
         </div>
       </div>
@@ -94,47 +115,24 @@ export function App() {
       path === "/history" ? <History deployment={deployment} /> :
       path === "/about" ? <About /> :
       path.startsWith("/run/") ? <Run key={path} deployment={deployment} locator={path.slice(5)} wallet={wallet} connect={connect} /> :
-      <main id="main-content" className="page"><div className="page-heading"><h1>Page not found</h1><Link className="button secondary" href="/">Return home</Link></div></main>}
+      <main id="main-content" tabIndex={-1} className="page"><div className="page-heading"><h1>Page not found</h1><Link className="button secondary" href="/">Return home</Link></div></main>}
     <footer className="site-footer"><div className="footer-inner">
-      <span>ShotLog on QoreChain diana</span><div><Link href="/about">About the ledger</Link><External href={EXPLORER}>QoreChain Explorer</External></div>
+      <Wordmark />
+      <div className="footer-links"><Link href="/about">About the ledger</Link><External href={repository}>GitHub</External><External href={EXPLORER}>QoreChain Explorer</External></div>
+      <button type="button" className="button quiet theme-button" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
+        <Icon name={theme === "dark" ? "sun" : "moon"} />{theme === "dark" ? "Light mode" : "Dark mode"}
+      </button>
     </div></footer>
   </div>;
 }
 
-function Home({ wallet, connect, connecting }: { wallet: Wallet | null; connect: () => void; connecting: boolean }) {
-  return <main id="main-content" className="page home-page">
-    <div className="home-layout">
-      <div className="hero">
-        <p className="eyebrow">Quantum experiment ledger</p>
-        <h1>ShotLog</h1>
-        <p className="hero-lead">An on-chain record for quantum experiments and their replications.</p>
-        <p className="hero-detail">Sign a fingerprint with ML-DSA-87, check the shared files, and record an independent replication.</p>
-        <div className="actions hero-actions"><Link className="button primary" href="/submit">Record a run <span aria-hidden="true">→</span></Link>
-          <Link className="button secondary" href="/history">Browse history</Link></div>
-        <div className="ledger-status">
-          <span className="ledger-mark" aria-hidden="true"><i /><i /><i /></span>
-          {deploymentError ? <p role="status">{deploymentError}</p> : deployment && <div><p>ShotLog contract on diana</p><Fingerprint value={deployment.address} label="contract address" /></div>}
-        </div>
-      </div>
-      <Readiness wallet={wallet} deployment={deployment} connect={connect} connecting={connecting} />
-    </div>
-    <section className="panel home-lookup" aria-labelledby="lookup-heading">
-      <div className="panel-body"><div><h2 id="lookup-heading">Find a run</h2><p>Open a ledger record to inspect fingerprints, check files, or attest.</p></div><RunLookup /></div>
-    </section>
-    <section className="home-notes" aria-label="What ShotLog records">
-      <div><h2>Files stay with you</h2><p>ShotLog fingerprints circuit and counts files in your browser. Share the files and manifest with reviewers directly.</p></div>
-      <div><h2>Replications have a record</h2><p>Another account can sign an agreement or disagreement and attach its own result fingerprint.</p></div>
-    </section>
-  </main>;
-}
-
 function About() {
-  return <main id="main-content" className="page page-wide">
-    <div className="page-heading"><Link href="/" className="back-link">← Home</Link><h1>About ShotLog</h1>
+  return <main id="main-content" tabIndex={-1} className="page page-wide">
+    <div className="page-heading"><Link href="/" className="back-link">← Overview</Link><h1>About ShotLog</h1>
       <p>A research ledger for quantum experiment fingerprints on the QoreChain diana testnet.</p></div>
     <div className="form-stack">
       <section className="panel" aria-labelledby="evidence-heading">
-        <div className="panel-heading"><h2 id="evidence-heading">What a record proves</h2></div>
+        <div className="panel-heading"><div className="panel-title"><span className="icon-tile"><Icon name="layers" /></span><h2 id="evidence-heading">What a record proves</h2></div></div>
         <div className="panel-body reading">
           <p>A confirmed run records a fingerprint signed by an account’s registered ML-DSA-87 key. The ledger records its block and time, plus any later attestations from other accounts.</p>
           <p>Hardware, job details and results are claims by the signer. An attestation records another account’s verdict. The ledger cannot independently establish where or whether an experiment ran.</p>
@@ -142,7 +140,7 @@ function About() {
         </div>
       </section>
       <section className="panel" aria-labelledby="artifacts-heading">
-        <div className="panel-heading"><h2 id="artifacts-heading">Files and review</h2></div>
+        <div className="panel-heading"><div className="panel-title"><span className="icon-tile"><Icon name="lock" /></span><h2 id="artifacts-heading">Files and review</h2></div></div>
         <div className="panel-body reading">
           <p>The circuit, counts and manifest files are processed locally. Share those files separately so another researcher can compare their fingerprints with the ledger.</p>
           <p>The sampling comparison uses measured counts and shows the 99% bound and pooled chi-square p-value. The replicator makes the final choice.</p>

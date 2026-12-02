@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import { zeroHash, type Hex } from "viem";
-import { FileInput, Fingerprint, IssueView, useResource, type Resource } from "../components/Ui";
+import { FileInput, Fingerprint, Icon, IssueView, useResource, type Resource } from "../components/Ui";
 import { readText, type ResultKind } from "../lib/canonical";
 import { hashCircuit, hashResult } from "../lib/hash";
 import { inspectManifest } from "../lib/manifest";
@@ -48,7 +48,10 @@ export function RunFiles({ manifestHash, resultHash, outcome, resultFile, setRes
     ? { status: "ready", value: manifestState.value.hash } : manifestState;
 
   return <section className="panel" aria-labelledby="file-check-heading">
-    <div className="panel-heading"><h2 id="file-check-heading">Verify files</h2><span className="caption">Local file check</span></div>
+    <div className="panel-heading">
+      <div className="panel-title"><span className="icon-tile"><Icon name="lock" /></span><h2 id="file-check-heading">Verify files</h2></div>
+      <span className="caption">Local file check</span>
+    </div>
     <div className="panel-body form-stack">
       <div>
         <FileInput label="Manifest file" hint="The version 1 JSON shared by the author" file={manifest} onChange={(file) => {

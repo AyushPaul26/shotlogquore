@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { toQorAddress } from "@qorechain/evm/window";
 import { zeroAddress, zeroHash } from "viem";
-import { ExplorerLink, Fingerprint, IssueView, Link, useResource } from "../components/Ui";
+import { ExplorerLink, Fingerprint, Icon, IssueView, Link, useResource } from "../components/Ui";
 import type { ResultKind } from "../lib/canonical";
 import { authorLink, readPlan, readRun, resolveRun, validRunLocator } from "../lib/chain";
 import type { Deployment } from "../lib/config";
@@ -18,14 +18,18 @@ export function Run({ deployment, locator, wallet, connect }: {
   const load = useCallback(() => resolveRun(deployment!, locator), [deployment, locator, attempt]);
   const data = useResource(deployment && valid ? load : null);
 
-  return <main id="main-content" className="page page-wide">
+  return <main id="main-content" tabIndex={-1} className="page page-wide">
     <div className="page-heading">
       <Link className="back-link" href="/history">← Run history</Link>
       <h1>{data.status === "ready" ? `Run ${data.value.id}` : "Run record"}</h1>
       {data.status === "ready" && <p>Inspect the ledger entry, verify the shared files, or attest to a rerun.</p>}
     </div>
     {!valid && <IssueView issue={{ message: "Use a positive run ID or a full EVM transaction hash." }} />}
-    {valid && !deployment && <p className="notice" role="status">Deployment on QoreChain diana is pending.</p>}
+    {valid && !deployment && <section className="panel"><div className="panel-body empty-state">
+      <span className="icon-tile"><Icon name="layers" /></span><h2>Run lookup is unavailable</h2>
+      <p role="status">Deployment on QoreChain diana is pending.</p>
+      <Link className="button secondary" href="/history">Return to history</Link>
+    </div></section>}
     {data.status === "loading" && <p className="notice" role="status">Looking up the run on diana…</p>}
     {data.status === "error" && <><IssueView issue={data.issue} /><button type="button" className="button secondary" onClick={() => setAttempt(attempt + 1)}>Try again</button></>}
     {data.status === "ready" && deployment && <RunRecord key={data.value.id.toString()} data={data.value} deployment={deployment} wallet={wallet} connect={connect} />}
@@ -52,7 +56,7 @@ function RunRecord({ data, deployment, wallet, connect }: {
 
   return <div className="form-stack">
     <section className="panel" aria-labelledby="record-heading">
-      <div className="panel-heading"><h2 id="record-heading">Ledger record</h2>
+      <div className="panel-heading"><div className="panel-title"><span className="icon-tile"><Icon name="layers" /></span><h2 id="record-heading">Ledger record</h2></div>
         <span className={`status-tag${run.outcome === 0 ? " success-tag" : ""}`}>{outcomes[run.outcome]}</span></div>
       <div className="panel-body">
         <dl className="metrics summary-metrics">

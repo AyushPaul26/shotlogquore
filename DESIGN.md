@@ -1,9 +1,11 @@
 # ShotLog interface
 
-ShotLog is used by an author recording an experiment, a reader checking files, and a researcher attesting to a replication. The main navigation leads directly to the record form, submitted runs and the ledger explanation.
+ShotLog lets researchers sign and timestamp fingerprints of quantum experiments on the QoreChain diana testnet. Readers can match shared files against a signed record. Researchers who rerun an experiment can attach a signed verdict.
 
-Use a cool paper background, white or deep blue panels, indigo controls and teal network or success indicators. The canonical values and dark theme are in [styles.css](app/src/styles.css). Display titles use a local serif and fingerprints use a local monospace font. System sans serif handles forms and prose.
+The overview leads with recording and browsing. Lookup and wallet readiness share one workspace because readers can open records without connecting a wallet. Run preparation and plan commitments have separate routes and a shared workflow guide. History shows an empty state until a deployment is configured.
 
-Keep file uploads and signing review separate so authors can inspect the canonical bytes before approving. Use text for every status and include the chain receipt when available. Display a shortened fingerprint alongside a copy control. Show the full fingerprint in the title and make it selectable when clipboard access is unavailable. Put status, error and empty states beside the action they describe.
+The visual system uses graphite, muted mint and a locally bundled quantum processor illustration. Space Grotesk handles headings, Inter handles interface text, and fingerprints use system monospace. Both fonts ship with their Open Font License. Dark mode is the default. The footer switches the interface to light mode and saves the choice in the browser. [Stylesheet](app/src/styles.css).
 
-Use single-column panels on small screens. Preserve table labels inside a horizontally scrollable history table. Keep labels visible, show keyboard focus, and keep controls usable in either color scheme. [App specification](docs/APP_SPEC.md).
+File selection and signing review stay separate so authors can inspect the canonical bytes before approving. Status, error and empty states sit beside the relevant action. Fingerprints have a copy control and show the full value on hover or when clipboard access is unavailable.
+
+On narrow screens, panels stack and the history table scrolls horizontally. Form labels, keyboard focus and textual status stay visible in both color schemes. [App specification](docs/APP_SPEC.md).

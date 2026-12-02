@@ -2,7 +2,7 @@ import { useCallback, useState, type FormEvent } from "react";
 import { toEvmAddress } from "@qorechain/evm/window";
 import { getAddress, isAddress, type Address } from "viem";
 import { RunLookup } from "../components/RunLookup";
-import { Fingerprint, IssueView, Link, useResource } from "../components/Ui";
+import { Fingerprint, Icon, IssueView, Link, useResource } from "../components/Ui";
 import { historyPage, type HistoryCursor } from "../lib/chain";
 import type { Deployment } from "../lib/config";
 import { outcomes } from "../lib/message";
@@ -30,22 +30,27 @@ export function History({ deployment }: { deployment: Deployment | null }) {
     } catch { setInvalid(true); }
   }
 
-  return <main id="main-content" className="page">
+  return <main id="main-content" tabIndex={-1} className="page">
     <div className="page-heading">
-      <Link href="/" className="back-link">← Home</Link>
+      <Link href="/" className="back-link">← Overview</Link>
       <h1>Run history</h1>
       <p>Browse submitted experiments and their attestations on diana.</p>
     </div>
     <div className="form-stack">
       <section className="panel" aria-labelledby="lookup-heading">
-        <div className="panel-heading"><h2 id="lookup-heading">Find a run</h2></div>
+        <div className="panel-heading"><div className="panel-title"><span className="icon-tile"><Icon name="search" /></span><h2 id="lookup-heading">Find a run</h2></div></div>
         <div className="panel-body"><RunLookup /></div>
       </section>
       <section className="panel history-panel" aria-labelledby="history-heading">
         <div className="panel-heading"><h2 id="history-heading">Submitted runs</h2>
           {deployment && <button className="text-button" type="button" onClick={() => { setTrail([undefined]); setRefresh(refresh + 1); }}>Refresh</button>}
         </div>
-        {!deployment ? <div className="panel-body"><p role="status">Deployment on QoreChain diana is pending.</p></div> : <>
+        {!deployment ? <div className="panel-body empty-state">
+          <span className="icon-tile"><Icon name="layers" /></span>
+          <h3>Ledger awaiting deployment</h3>
+          <p role="status">Submitted runs will appear here once the ShotLog contract is configured on Diana.</p>
+          <Link className="button secondary" href="/submit">Prepare a run</Link>
+        </div> : <>
           <form className="panel-body history-filter" onSubmit={filter} noValidate>
             <label className="field" htmlFor="author-filter"><span>Filter by author</span></label>
             <div className="inline-form"><input id="author-filter" className="mono" value={input} spellCheck={false} autoComplete="off"

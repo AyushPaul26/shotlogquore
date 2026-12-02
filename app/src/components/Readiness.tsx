@@ -4,7 +4,7 @@ import { client, keyStatus } from "../lib/chain";
 import { FAUCET, FIRST_TRANSACTION, WALLET_GUIDE, WINDOW_GUIDE, type Deployment } from "../lib/config";
 import { canSign, type Wallet } from "../lib/qorex";
 import { isScopedTo, readWindow } from "../lib/rest";
-import { External, Fingerprint, useResource } from "./Ui";
+import { External, Fingerprint, Icon, useResource } from "./Ui";
 
 export function WalletHelp() {
   return <details className="wallet-help">
@@ -37,12 +37,12 @@ export function Readiness({ wallet, deployment, connect, connecting }: {
   const scoped = deployment && window && isScopedTo(window, deployment.address);
   return <section className="panel readiness" aria-labelledby="readiness-title">
     <div className="panel-heading">
-      <h2 id="readiness-title">Wallet readiness</h2>
-      <span className="status-tag">{wallet ? "Connected" : "Disconnected"}</span>
+      <div className="panel-title"><span className="icon-tile"><Icon name="wallet" /></span><h2 id="readiness-title">Wallet readiness</h2></div>
+      <span className={`status-tag${wallet ? " success-tag" : ""}`}>{wallet ? "Connected" : "Disconnected"}</span>
     </div>
     <div className="panel-body">
       {!wallet ? <>
-        <p>Connect QoreX to check your key, balance and transaction window.</p>
+        <p className="muted">Check your signing key, balance and transaction permissions.</p>
         <button type="button" className="button secondary" onClick={connect} disabled={connecting}>{connecting ? "Connecting…" : "Connect QoreX"}</button>
       </> : <>
         <p className="caption">QoreX account</p>

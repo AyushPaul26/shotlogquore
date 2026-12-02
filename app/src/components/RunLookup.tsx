@@ -18,10 +18,10 @@ export function RunLookup() {
 
   return <form className="lookup-form" onSubmit={lookUp} noValidate>
     <label className="field" htmlFor={input}><span>Run ID or transaction hash</span></label>
-    <div className="inline-form"><input id={input} className="mono" value={locator} autoComplete="off" spellCheck={false}
+    <div className="inline-form"><input id={input} className="mono" value={locator} autoComplete="off" spellCheck={false} placeholder="e.g. 42 or 0x…"
       aria-invalid={invalid || undefined} aria-describedby={invalid ? help : undefined}
       onChange={(event) => { setLocator(event.target.value); setInvalid(false); }} />
-    <button type="submit" className="button secondary">Look up <span aria-hidden="true">→</span></button></div>
+    <button type="submit" className="button secondary">Open run</button></div>
     {invalid && <p id={help} className="input-error" role="alert">Enter a positive run ID or a full EVM transaction hash.</p>}
   </form>;
 }
